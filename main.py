@@ -5,6 +5,16 @@ from langchain_openai import ChatOpenAI
 
 from chat_history import add_interaction, create_history
 from prompts import prompt
+from rag.retriever import retriever
+from langchain_core.runnables import RunnablePassthrough
+from operator import itemgetter
+
+
+def format_docs(docs):
+    return "\n\n".join(
+        f"[page {d.metadata.get('page_label')}]\n{d.page_content}" for d in docs
+    )
+
 
 load_dotenv()  # loads OPENAI_API_KEY from .env
 
@@ -16,7 +26,11 @@ llm = ChatOpenAI(
 )
 
 # prompt | llm  -> fills in the template, then sends it to the model
-chain = prompt | llm
+chain = (
+    RunnablePassthrough.assign(context=itemgetter("question") | retriever | format_docs)
+    | prompt
+    | llm
+)
 
 
 def main():

@@ -1,3 +1,7 @@
 langchain-core
 langchain-openai
 python-dotenv
+langchain-chroma
+langchain-community
+langchain-text-splitters
+pypdf
