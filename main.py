@@ -55,5 +55,6 @@ def main():
         add_interaction(chat_history, question, answer)
 
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+
+#  main()

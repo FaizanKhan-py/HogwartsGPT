@@ -18,4 +18,4 @@ vector_store = Chroma(
     persist_directory=os.path.join(os.path.dirname(__file__), "chroma_db"),
 )
 
-retriever = vector_store.as_retriever(search_kwargs={"k": 4})
+retriever = vector_store.as_retriever(search_kwargs={"k": 8})
