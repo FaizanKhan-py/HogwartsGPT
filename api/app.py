@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from typing import Annotated
 from chat_history import create_history, add_interaction
+import chat_history
 from main import chain
 
 
@@ -64,3 +65,42 @@ def chat(req: Question):
 
     # return Answer with answer and session_id
     return Answer(answer=result.content, session_id=current_session_id)
+
+
+@app.delete("/delete/{session_id}")
+def delete_chat(session_id: str):
+    if session_id not in sessions:
+        raise HTTPException(status_code=404, detail={"message": "record not found"})
+
+    del sessions[session_id]
+    return JSONResponse(status_code=202, content="session deleted")
+
+
+# when user refreshes the page, send back the current chat
+@app.get("/sessions/{session_id}/messages")
+def get_messages(session_id: str):
+    # if session id is not found, return error
+    if session_id not in sessions:
+        raise HTTPException(status_code=404, detail="session id not found")
+
+    chat_history = sessions[session_id]
+
+    # remove extra fields from each message, and skip system message
+    chat_history = [
+        m.model_dump(
+            exclude={
+                "additional_kwargs",
+                "response_metadata",
+                "name",
+                "id",
+                "tool_calls",
+                "invalid_tool_calls",
+                "usage_metadata",
+            }
+        )
+        for m in chat_history
+        if m.type != "system"
+    ]
+
+    # return session id with histoy
+    return {"session_id": session_id, "history": chat_history}
