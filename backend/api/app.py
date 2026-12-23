@@ -8,10 +8,23 @@ from chat_history import create_history, add_interaction
 import chat_history
 from main import chain
 
+from fastapi.middleware.cors import CORSMiddleware
+
 
 import pydantic
 
 app = FastAPI()
+
+# allow react app (port 5173) to call our api, otherwise browser blocks it
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],  # frontend addresses
+    allow_methods=["*"],  # allow GET, POST, DELETE etc
+    allow_headers=["*"],  # allow headers like Content-Type
+)
 
 
 class Question(BaseModel):
